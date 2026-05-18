@@ -238,45 +238,65 @@ class AppController: NSObject {
         }
 
         let duration = track.duration ?? 0
-        let request = LyricsSearchRequest(searchTerm: .info(title: title, artist: artist), duration: duration, limit: 5)
-        searchRequest = request
-        searchTask = Task { @MainActor in
-            do {
-                // Accept the first arrived lyrics immediately,
-                // but keep collecting for a short window to allow higher-priority providers,
-                // which might be slower, to replace it.
-                let window = defaults[.lyricsPriorityWindow] ?? 5 // seconds
-                var firstReceived = false
-                var collectionStart: Date?
-
-                for try await lyrics in lyricsManager.lyrics(for: request) {
-                    if !firstReceived {
-                        lyricsReceived(lyrics: lyrics)
-                        if let current = currentLyrics, current === lyrics {
-                            firstReceived = true
-                            collectionStart = Date()
-                        }
-                        continue
-                    }
-
-                    if let start = collectionStart,
-                       Date().timeIntervalSince(start) <= window {
-                        lyricsReceived(lyrics: lyrics)
-                        continue
+        let request: LyricsSearchRequest
+        if defaults[.localizedTrackNameSearchEnabled] {
+            request = LyricsSearchRequest(searchTerm: .info(title: title, artist: artist), duration: duration, limit: 5)
+            searchRequest = request
+            searchTask = Task { @MainActor in
+                do {
+                    if let localized = await iTunesSearchLookup.lookupOriginalName(title: title, artist: artist) {
+                        let fallbackRequest = LyricsSearchRequest(searchTerm: .info(title: localized.title, artist: localized.artist), duration: duration, limit: 5)
+                        self.searchRequest = fallbackRequest
+                        try await self.searchLyrics(with: fallbackRequest)
                     } else {
-                        // window expired
-                        break
+                        try await self.searchLyrics(with: request)
                     }
+                } catch is CancellationError {
+                } catch {
+                    print("Failed to fetch lyrics: \(error.localizedDescription)")
                 }
-
-                if defaults[.writeToiTunesAutomatically] {
-                    writeToiTunes(overwrite: true)
-                }
-            } catch is CancellationError {
-                // Search was cancelled due to track change
-            } catch {
-                print("Failed to fetch lyrics: \(error.localizedDescription)")
             }
+        } else {
+            request = LyricsSearchRequest(searchTerm: .info(title: title, artist: artist), duration: duration, limit: 5)
+            searchRequest = request
+            searchTask = Task { @MainActor in
+                do {
+                    try await self.searchLyrics(with: request)
+                } catch is CancellationError {
+                } catch {
+                    print("Failed to fetch lyrics: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func searchLyrics(with request: LyricsSearchRequest) async throws {
+        let window = defaults[.lyricsPriorityWindow] ?? 5
+        var firstReceived = false
+        var collectionStart: Date?
+
+        for try await lyrics in lyricsManager.lyrics(for: request) {
+            if !firstReceived {
+                lyricsReceived(lyrics: lyrics)
+                if let current = currentLyrics, current === lyrics {
+                    firstReceived = true
+                    collectionStart = Date()
+                }
+                continue
+            }
+
+            if let start = collectionStart,
+               Date().timeIntervalSince(start) <= window {
+                lyricsReceived(lyrics: lyrics)
+                continue
+            } else {
+                break
+            }
+        }
+
+        if defaults[.writeToiTunesAutomatically] {
+            writeToiTunes(overwrite: true)
         }
     }
 

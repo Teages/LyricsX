@@ -152,6 +152,9 @@ extension UserDefaults.DefaultsKeys {
 
     static let musixmatchToken = Key<String?>("MusixmatchToken")
 
+    // iTunes Search API lookup to recover original title/artist from localized names.
+    static let localizedTrackNameSearchEnabled = Key<Bool>("LocalizedTrackNameSearchEnabled")
+
     //
     static let isInMASReview = Key<Bool?>("isInMASReview")
 
