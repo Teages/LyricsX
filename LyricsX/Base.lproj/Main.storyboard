@@ -632,7 +632,7 @@ IA
             <objects>
                 <viewController storyboardIdentifier="SearchLyricsViewController" showSeguePresentationStyle="single" id="hFt-BA-jFS" userLabel="Search Lyrics View Controller" customClass="SearchLyricsViewController" customModule="LyricsX" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" id="icq-QQ-RTZ">
-                        <rect key="frame" x="0.0" y="0.0" width="600" height="225"/>
+                        <rect key="frame" x="0.0" y="0.0" width="600" height="245"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
                             <customView translatesAutoresizingMaskIntoConstraints="NO" id="tXy-v4-kvS" userLabel="Search Bar">
@@ -721,8 +721,18 @@ IA
                                     <constraint firstItem="GVe-a1-Feu" firstAttribute="leading" secondItem="ViJ-II-hW8" secondAttribute="trailing" constant="20" id="zuB-g3-pKp"/>
                                 </constraints>
                             </customView>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="altSuggestionButton">
+                                <rect key="frame" x="14" y="179" width="572" height="18"/>
+                                <buttonCell key="cell" type="inline" title="Use original name: ..." bezelStyle="inline" alignment="left" controlSize="small" imageScaling="proportionallyDown" inset="2" id="altSug-cell">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="smallSystem"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="applySuggestionAction:" target="hFt-BA-jFS" id="altSug-action"/>
+                                </connections>
+                            </button>
                             <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="TLv-Ik-i2c">
-                                <rect key="frame" x="0.0" y="198" width="600" height="5"/>
+                                <rect key="frame" x="0.0" y="176" width="600" height="5"/>
                             </box>
                             <customView translatesAutoresizingMaskIntoConstraints="NO" id="yxY-pz-Dxv" userLabel="Search Result">
                                 <rect key="frame" x="0.0" y="0.0" width="600" height="200"/>
@@ -919,7 +929,7 @@ IA
                         <constraints>
                             <constraint firstAttribute="trailing" secondItem="tXy-v4-kvS" secondAttribute="trailing" id="2Pw-K6-5it"/>
                             <constraint firstAttribute="bottom" secondItem="yxY-pz-Dxv" secondAttribute="bottom" priority="750" id="E0H-1P-tjm"/>
-                            <constraint firstItem="TLv-Ik-i2c" firstAttribute="top" secondItem="tXy-v4-kvS" secondAttribute="bottom" id="JRw-R7-VqE"/>
+                            <constraint firstItem="TLv-Ik-i2c" firstAttribute="top" secondItem="altSuggestionButton" secondAttribute="bottom" constant="2" id="JRw-R7-VqE"/>
                             <constraint firstItem="TLv-Ik-i2c" firstAttribute="leading" secondItem="icq-QQ-RTZ" secondAttribute="leading" id="KNi-z7-c4P"/>
                             <constraint firstAttribute="trailing" secondItem="Ucp-vE-77S" secondAttribute="trailing" id="Nay-Ev-NsM"/>
                             <constraint firstAttribute="trailing" secondItem="rkQ-Bz-mQO" secondAttribute="trailing" id="OgC-2W-4QI"/>
@@ -940,6 +950,9 @@ IA
                             <constraint firstItem="ree-tV-PZB" firstAttribute="top" secondItem="yxY-pz-Dxv" secondAttribute="bottom" id="rg2-jM-nFM"/>
                             <constraint firstItem="Ucp-vE-77S" firstAttribute="leading" secondItem="icq-QQ-RTZ" secondAttribute="leading" id="tIa-89-Khb"/>
                             <constraint firstItem="tXy-v4-kvS" firstAttribute="top" secondItem="icq-QQ-RTZ" secondAttribute="top" id="vgo-gG-16o"/>
+                            <constraint firstAttribute="trailing" secondItem="altSuggestionButton" secondAttribute="trailing" constant="16" id="altSug-trailing"/>
+                            <constraint firstItem="altSuggestionButton" firstAttribute="leading" secondItem="icq-QQ-RTZ" secondAttribute="leading" constant="16" id="altSug-leading"/>
+                            <constraint firstItem="altSuggestionButton" firstAttribute="top" secondItem="tXy-v4-kvS" secondAttribute="bottom" constant="2" id="altSug-top"/>
                         </constraints>
                     </view>
                     <connections>
@@ -950,6 +963,7 @@ IA
                         <outlet property="progressIndicator" destination="eo9-Vx-b1i" id="BEI-Ud-sUb"/>
                         <outlet property="searchButton" destination="Np2-88-ohs" id="JBE-xM-6xb"/>
                         <outlet property="tableView" destination="gfB-qN-IQm" id="KZv-Xv-tSs"/>
+                        <outlet property="suggestionButton" destination="altSuggestionButton" id="altSug-outlet"/>
                     </connections>
                 </viewController>
                 <customObject id="VAB-OA-vI2" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>

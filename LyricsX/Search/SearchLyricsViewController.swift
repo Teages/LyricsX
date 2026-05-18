@@ -18,11 +18,15 @@ class SearchLyricsViewController: NSViewController, NSTableViewDelegate, NSTable
     var searchTask: Task<Void, Never>?
     var searchResult: [Lyrics] = []
     var progressObservation: NSKeyValueObservation?
+    var suggestionTask: Task<Void, Never>?
+    var suggestedTitle: String?
+    var suggestedArtist: String?
 
     @IBOutlet var artworkView: NSImageView!
     @IBOutlet var tableView: NSTableView!
     @IBOutlet var searchButton: NSButton!
     @IBOutlet var progressIndicator: NSProgressIndicator!
+    @IBOutlet var suggestionButton: NSButton!
     // NSTextView doesn't support weak references
     @IBOutlet var lyricsPreviewTextView: NSTextView!
 
@@ -34,9 +38,11 @@ class SearchLyricsViewController: NSViewController, NSTableViewDelegate, NSTable
 
         tableView.setDraggingSourceOperationMask(.copy, forLocal: false)
         normalConstraint.isActive = false
+        suggestionButton.isHidden = true
     }
 
     override func viewWillAppear() {
+        super.viewWillAppear()
         reloadKeyword()
     }
 
@@ -56,7 +62,34 @@ class SearchLyricsViewController: NSViewController, NSTableViewDelegate, NSTable
         if (searchArtist, searchTitle) != (artist, title) {
             (searchArtist, searchTitle) = (artist, title)
             searchAction(nil)
+            fetchNameSuggestion(title: title, artist: artist)
         }
+    }
+
+    private func fetchNameSuggestion(title: String, artist: String) {
+        suggestionTask?.cancel()
+        suggestionButton.isHidden = true
+        suggestedTitle = nil
+        suggestedArtist = nil
+
+        guard defaults[.localizedTrackNameSearchEnabled] else { return }
+
+        suggestionTask = Task { @MainActor in
+            if let localized = await iTunesSearchLookup.lookupOriginalName(title: title, artist: artist) {
+                suggestedTitle = localized.title
+                suggestedArtist = localized.artist
+                suggestionButton.title = "Use original name: \(localized.title) - \(localized.artist)"
+                suggestionButton.isHidden = false
+            }
+        }
+    }
+
+    @IBAction func applySuggestionAction(_ sender: Any) {
+        guard let title = suggestedTitle, let artist = suggestedArtist else { return }
+        searchTitle = title
+        searchArtist = artist
+        suggestionButton.isHidden = true
+        searchAction(nil)
     }
 
     @IBAction func searchAction(_ sender: Any?) {
